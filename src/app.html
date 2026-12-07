@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f4e79">
+<title>空き家バンク情報登録カード</title>
+<style>
+:root{
+  --ink:#1d2430; --sub:#5b6472; --line:#d5dae2; --bg:#f3f5f8; --card:#fff;
+  --pri:#1f4e79; --pri-l:#e6eef7; --warn:#b3261e;
+  --r:12px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","BIZ UDPGothic","Noto Sans CJK JP","Yu Gothic UI","Noto Sans JP",Meiryo,sans-serif;
+  font-size:17px;line-height:1.5;-webkit-text-size-adjust:100%}
+header.bar{position:sticky;top:0;z-index:20;background:var(--pri);color:#fff;
+  padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;gap:12px}
+header.bar h1{font-size:19px;margin:0;font-weight:700;flex:1;letter-spacing:.02em}
+header.bar .save{font-size:13px;opacity:.85}
+header.bar button{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.35);
+  border-radius:8px;padding:8px 12px;font:inherit;font-size:15px}
+nav.toc{position:sticky;top:52px;z-index:15;background:#fff;border-bottom:1px solid var(--line);
+  display:flex;gap:6px;overflow-x:auto;padding:8px 12px;scrollbar-width:none}
+nav.toc a{flex:none;text-decoration:none;color:var(--pri);background:var(--pri-l);border-radius:999px;
+  padding:6px 14px;font-size:15px;white-space:nowrap}
+main{max-width:920px;margin:0 auto;padding:16px 16px 140px}
+.note{color:var(--sub);font-size:15px;margin:4px 4px 14px}
+section.card{background:var(--card);border-radius:var(--r);border:1px solid var(--line);
+  padding:18px 18px 8px;margin-bottom:16px;scroll-margin-top:110px}
+section.card>h2{font-size:18px;margin:0 0 12px;color:var(--pri);border-left:5px solid var(--pri);padding-left:10px}
+.row{padding:10px 0 14px;border-top:1px solid #eef0f4}
+.row:first-of-type{border-top:0}
+.lbl{font-weight:700;font-size:16px;margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.lbl .req{font-size:12px;color:#fff;background:var(--warn);border-radius:4px;padding:1px 6px;font-weight:400}
+.lbl .hint{font-weight:400;font-size:13px;color:var(--sub)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-height:48px;min-width:72px;padding:8px 16px;border-radius:10px;border:2px solid var(--line);
+  background:#fff;color:var(--ink);font:inherit;font-size:17px;display:inline-flex;align-items:center;gap:8px;
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.chips button::before{content:"";width:20px;height:20px;border:2px solid #9aa3b0;border-radius:5px;flex:none;background:#fff}
+.chips[data-single] button::before{border-radius:50%}
+.chips button.on{border-color:var(--pri);background:var(--pri-l);color:var(--pri);font-weight:700}
+.chips button.on::before{background:var(--pri);border-color:var(--pri);
+  box-shadow:inset 0 0 0 3px #fff}
+.grid{display:grid;gap:12px}
+.g2{grid-template-columns:1fr 1fr}
+.g3{grid-template-columns:repeat(3,1fr)}
+@media (max-width:640px){.g2,.g3{grid-template-columns:1fr}}
+.f{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.f>span{color:var(--sub);font-size:15px;white-space:nowrap}
+input[type=text],input[type=number],input[type=email],select,textarea{
+  font:inherit;font-size:17px;padding:10px 12px;border:2px solid var(--line);border-radius:10px;
+  background:#fff;color:var(--ink);min-height:48px;width:100%;-webkit-appearance:none;appearance:none}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--pri)}
+.f input{flex:1;min-width:90px}
+input.num{max-width:150px;text-align:right}
+textarea{min-height:120px;resize:vertical}
+input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+select{background-image:linear-gradient(45deg,transparent 50%,#5b6472 50%),linear-gradient(135deg,#5b6472 50%,transparent 50%);
+  background-position:calc(100% - 20px) 50%,calc(100% - 14px) 50%;background-size:6px 6px;background-repeat:no-repeat;padding-right:36px}
+.other{margin-top:10px;display:none}
+.other.show{display:flex}
+.sub{font-size:14px;color:var(--sub);margin:6px 0 0}
+.equip{display:grid;grid-template-columns:1fr 1fr;gap:0 24px}
+@media (max-width:760px){.equip{grid-template-columns:1fr}}
+.dist .f{padding:6px 0}
+.dist .f .nm{max-width:200px}
+.photos{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.photos figure{margin:0;position:relative;width:140px}
+.photos img{width:140px;height:105px;object-fit:cover;border-radius:8px;border:1px solid var(--line);display:block}
+.photos figcaption input{min-height:36px;font-size:14px;padding:4px 8px;margin-top:4px}
+.photos .del{position:absolute;top:4px;right:4px;width:32px;height:32px;border-radius:50%;border:0;
+  background:rgba(0,0,0,.6);color:#fff;font-size:18px}
+.btn{font:inherit;font-size:17px;min-height:52px;padding:10px 20px;border-radius:12px;border:2px solid var(--pri);
+  background:#fff;color:var(--pri);font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn.pri{background:var(--pri);color:#fff}
+.btn.ghost{border-color:var(--line);color:var(--sub)}
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(255,255,255,.96);
+  border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom));
+  display:flex;gap:10px;justify-content:center;backdrop-filter:blur(6px)}
+.dock .btn{flex:1;max-width:280px}
+.prog{font-size:13px;color:var(--sub);align-self:center;white-space:nowrap}
+/* modal */
+.modal{position:fixed;inset:0;z-index:50;background:rgba(15,20,30,.55);display:none;align-items:stretch;justify-content:center}
+.modal.show{display:flex}
+.modal .panel{background:#fff;width:min(980px,100%);margin:auto;max-height:100%;display:flex;flex-direction:column;border-radius:14px;overflow:hidden}
+.modal .head{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.modal .head h3{margin:0;flex:1;font-size:18px}
+.modal .body{overflow:auto;padding:16px;background:#e9ecf1;flex:1}
+.modal .foot{display:flex;gap:10px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);flex-wrap:wrap}
+.modal .foot .btn{flex:1;min-width:150px}
+.pvwrap{margin:0 auto;transform-origin:top left}
+.warns{background:#fff4e5;border:1px solid #f3c27a;border-radius:10px;padding:10px 14px;margin-bottom:12px;font-size:15px;display:none}
+.warns.show{display:block}
+.toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:#1d2430;color:#fff;padding:12px 20px;border-radius:10px;
+  z-index:80;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.show{opacity:1}
+.busy{position:fixed;inset:0;z-index:90;background:rgba(255,255,255,.7);display:none;align-items:center;justify-content:center;font-size:18px;font-weight:700;color:var(--pri)}
+.busy.show{display:flex}
+
+/* ===== A4 sheet (PDF) ===== */
+#sheetHost{position:fixed;left:-10000px;top:0}
+.sheet{width:794px;height:1123px;background:#fff;color:#000;padding:52px 46px 40px;
+  font-family:"Hiragino Mincho ProN","Yu Mincho","BIZ UDPMincho","Noto Serif CJK JP","Noto Serif JP","Hiragino Sans",serif;font-size:12.5px;line-height:1.45;position:relative}
+.sheet h1{text-align:center;font-size:20px;font-weight:700;letter-spacing:.25em;margin:0 0 14px}
+.sheet .lead{font-size:12px;margin:0 0 4px}
+.sheet table{border-collapse:collapse;width:100%;table-layout:fixed}
+.sheet td{border:1px solid #000;padding:4px 6px;vertical-align:middle}
+.sheet td.h{text-align:center;background:#fff}
+.sheet table.main{border:2.5px solid #000}
+.sheet .reg{width:260px;margin-left:auto;margin-bottom:-1px}
+.sheet .vt{writing-mode:vertical-rl;text-align:center;letter-spacing:.3em;font-weight:400;padding:4px 0}
+.sheet .bx{display:inline-block;width:12px;height:12px;border:1.2px solid #000;margin:0 3px 0 0;vertical-align:-1px;position:relative;background:#fff}
+.sheet .bx.on::after{content:"";position:absolute;left:3px;top:-2px;width:4px;height:9px;border:solid #000;border-width:0 2.2px 2.2px 0;transform:rotate(45deg)}
+.sheet .it{display:inline-block;margin-right:14px;white-space:nowrap}
+.sheet .v{display:inline-block;min-width:3em;text-align:center;font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans CJK JP","Yu Gothic UI","Noto Sans JP",sans-serif;font-weight:600;color:#0b2a6b;padding:0 2px}
+.sheet .vl{font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans CJK JP","Yu Gothic UI","Noto Sans JP",sans-serif;font-weight:600;color:#0b2a6b}
+.sheet .circ{border:1.4px solid #000;border-radius:50%;padding:0 3px}
+.sheet .pre{white-space:pre-wrap;font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans CJK JP","Yu Gothic UI","Noto Sans JP",sans-serif;font-weight:600;color:#0b2a6b;font-size:12px}
+.sheet .foot{position:absolute;left:46px;right:46px;bottom:22px;font-size:10.5px;color:#444;display:flex;justify-content:space-between}
+.photoSheet{width:794px;height:1123px;background:#fff;padding:52px 46px;font-family:"Hiragino Sans","Noto Sans CJK JP","Yu Gothic UI","Noto Sans JP",sans-serif;display:flex;flex-direction:column;gap:10px}
+.photoSheet h2{font-size:16px;margin:0;border-bottom:2px solid #000;padding-bottom:6px}
+.photoSheet .ph{flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.photoSheet .ph img{max-width:100%;max-height:100%;object-fit:contain}
+</style>
+</head>
+<body>
+<header class="bar">
+  <h1>空き家バンク情報登録カード</h1>
+  <span class="save" id="saveState">自動保存</span>
+  <button id="btnSettings" aria-label="設定">設定</button>
+</header>
+<nav class="toc">
+  <a href="#s-basic">基本</a><a href="#s-outline">物件の概要</a><a href="#s-price">価格・利用</a>
+  <a href="#s-dist">施設までの距離</a><a href="#s-equip">設備状況</a><a href="#s-other">その他・書類</a>
+</nav>
+
+<main id="form">
+  <p class="note">該当する項目をタップして選択してください。入力内容はこのタブレット内に自動保存されます。変更登録の場合は変更箇所のみ記入してください。</p>
+
+  <section class="card" id="s-basic">
+    <h2>基本情報</h2>
+    <div class="row">
+      <div class="lbl">賃貸又は売却の別 <span class="req">必須</span><span class="hint">両方も可</span></div>
+      <div class="chips" data-k="kind"><button data-v="賃貸">賃貸</button><button data-v="売却">売却</button></div>
+    </div>
+    <div class="row">
+      <div class="lbl">契約方法</div>
+      <div class="chips" data-k="contract" data-single><button data-v="直接">直接</button><button data-v="間接">間接</button></div>
+    </div>
+    <div class="row">
+      <div class="lbl">建築年等 <span class="hint">西暦で入力すると築年数を自動計算します</span></div>
+      <div class="f"><input type="number" inputmode="numeric" class="num" data-k="builtYear" placeholder="例 1985"><span>年建築（築</span><input type="number" inputmode="numeric" class="num" data-k="builtAge" style="max-width:100px"><span>年）</span><span id="wareki"></span></div>
+    </div>
+    <div class="row">
+      <div class="lbl">物件所在地 <span class="req">必須</span></div>
+      <div class="f"><span style="font-size:17px;color:var(--ink);font-weight:700">知名町</span>
+        <select data-k="aza" style="max-width:170px">
+          <option value="">字を選択</option>
+          <option>知名</option><option>屋子母</option><option>大津勘</option><option>徳時</option><option>住吉</option>
+          <option>正名</option><option>田皆</option><option>下城</option><option>上城</option><option>新城</option>
+          <option>久志検</option><option>赤嶺</option><option>竿津</option><option>余多</option><option>上平川</option>
+          <option>下平川</option><option>屋者</option><option>芦清良</option><option>黒貫</option><option>瀬利覚</option><option>小米</option>
+        </select>
+        <input type="text" data-k="addr" placeholder="番地など" style="min-width:160px">
+      </div>
+    </div>
+  </section>
+
+  <section class="card" id="s-outline">
+    <h2>物件の概要</h2>
+    <div class="row grid g2">
+      <div><div class="lbl">土地面積</div><div class="f"><input type="number" inputmode="decimal" class="num" data-k="land" style="max-width:none"><span>㎡</span></div></div>
+      <div><div class="lbl">建築面積</div><div class="f"><input type="number" inputmode="decimal" class="num" data-k="bldg" style="max-width:none"><span>㎡</span></div></div>
+    </div>
+    <div class="row">
+      <div class="lbl">間取り</div>
+      <div class="chips" data-k="madori"><button data-v="台所">台所</button><button data-v="風呂">風呂</button><button data-v="洗面所">洗面所</button><button data-v="トイレ">トイレ</button></div>
+      <div class="grid g2" style="margin-top:12px">
+        <div class="f"><span>台所</span><input type="number" inputmode="decimal" class="num" data-k="kitchenJo"><span>畳</span></div>
+        <div class="f"><span>和室</span><input type="number" inputmode="decimal" class="num" data-k="wa1Jo"><span>畳</span></div>
+        <div class="f"><span>洋室</span><input type="number" inputmode="decimal" class="num" data-k="youJo"><span>畳</span></div>
+        <div class="f"><span>和室</span><input type="number" inputmode="decimal" class="num" data-k="wa2Jo"><span>畳</span></div>
+      </div>
+      <p class="sub">畳数を入れた部屋は登録カード上でチェック済みになります。</p>
+    </div>
+    <div class="row">
+      <div class="lbl">補修の要否</div>
+      <div class="chips" data-k="repair" data-single><button data-v="補修は不要">補修は不要</button><button data-v="多少の補修必要">多少の補修必要</button><button data-v="大幅な補修必要">大幅な補修必要</button><button data-v="現在補修中">現在補修中</button></div>
+    </div>
+    <div class="row">
+      <div class="lbl">補修の費用負担</div>
+      <div class="chips" data-k="repairPay" data-single><button data-v="所有者負担">所有者負担</button><button data-v="購入者負担">購入者負担</button><button data-v="その他">その他</button></div>
+      <div class="f other" data-for="repairPay"><span>その他</span><input type="text" data-k="repairPayOther" placeholder="内容"></div>
+    </div>
+  </section>
+
+  <section class="card" id="s-price">
+    <h2>希望価格・利用状況</h2>
+    <div class="row grid g2">
+      <div><div class="lbl">1. 賃貸</div><div class="f"><input type="text" inputmode="numeric" class="num yen" data-k="priceRent" style="max-width:none"><span>円／月額</span></div></div>
+      <div><div class="lbl">2. 売却</div><div class="f"><input type="text" inputmode="numeric" class="num yen" data-k="priceSale" style="max-width:none"><span>円</span></div></div>
+    </div>
+    <div class="row">
+      <div class="lbl">利用状況</div>
+      <div class="chips" data-k="usage" data-single><button data-v="自らが居住">自らが居住</button><button data-v="別荘">別荘</button><button data-v="放置">放置</button><button data-v="その他">その他</button></div>
+      <div class="f other" data-for="usage" data-when="放置"><span>放置期間</span><input type="text" data-k="usageMonths" placeholder="例 6" class="num"><span>カ月</span></div>
+      <div class="f other" data-for="usage"><span>その他</span><input type="text" data-k="usageOther" placeholder="内容"></div>
+    </div>
+  </section>
+
+  <section class="card dist" id="s-dist">
+    <h2>主要な施設までの距離</h2>
+    <div class="grid g2">
+      <div>
+        <div class="f"><span>知名町役場まで</span><input type="number" inputmode="decimal" class="num" data-k="dYakuba"><span>km</span></div>
+        <div class="f"><input type="text" class="nm" data-k="hospName" placeholder="病院名"><span>病院まで</span><input type="number" inputmode="decimal" class="num" data-k="dHosp"><span>km</span></div>
+        <div class="f"><span>集落公民館まで</span><input type="number" inputmode="decimal" class="num" data-k="dKominkan"><span>km</span></div>
+        <div class="f"><input type="text" class="nm" data-k="busName" placeholder="バス停名"><span>バス停まで</span><input type="number" inputmode="decimal" class="num" data-k="dBus"><span>km</span></div>
+      </div>
+      <div>
+        <div class="f"><input type="text" class="nm" data-k="enName" placeholder="園名"><span>子ども園まで</span><input type="number" inputmode="decimal" class="num" data-k="dEn"><span>km</span></div>
+        <div class="f"><input type="text" class="nm" data-k="shoName" placeholder="学校名"><span>小学校まで</span><input type="number" inputmode="decimal" class="num" data-k="dSho"><span>km</span></div>
+        <div class="f"><input type="text" class="nm" data-k="chuName" placeholder="学校名"><span>中学校まで</span><input type="number" inputmode="decimal" class="num" data-k="dChu"><span>km</span></div>
+        <div class="f"><span>沖永良部高校まで</span><input type="number" inputmode="decimal" class="num" data-k="dKoko"><span>km</span></div>
+      </div>
+    </div>
+    <p class="sub" style="margin-bottom:10px">病院名・学校名などは「知名」のように名称のみ入力してください（「病院」「小学校」は自動で付きます）。</p>
+  </section>
+
+  <section class="card" id="s-equip">
+    <h2>設備状況</h2>
+    <div class="equip">
+      <div class="row"><div class="lbl">電気</div>
+        <div class="chips" data-k="elec" data-single><button data-v="引き込み済み">引き込み済み</button><button data-v="その他">その他</button></div>
+        <div class="f other" data-for="elec"><input type="text" data-k="elecOther" placeholder="その他の内容"></div></div>
+      <div class="row"><div class="lbl">風呂</div>
+        <div class="chips" data-k="furo"><button data-v="ガス">ガス</button><button data-v="灯油">灯油</button><button data-v="電気温水器">電気温水器</button><button data-v="その他">その他</button></div>
+        <div class="f other" data-for="furo"><input type="text" data-k="furoOther" placeholder="その他の内容（例：室外）"></div></div>
+      <div class="row"><div class="lbl">ガス</div>
+        <div class="chips" data-k="gas" data-single><button data-v="プロパンガス">プロパンガス</button><button data-v="その他">その他</button></div>
+        <div class="f other" data-for="gas"><input type="text" data-k="gasOther" placeholder="その他の内容"></div></div>
+      <div class="row"><div class="lbl">トイレ</div>
+        <div class="chips" data-k="toiletType" data-single><button data-v="水洗">水洗</button><button data-v="汲取り">汲取り</button></div>
+        <div class="chips" data-k="toiletStyle" style="margin-top:8px"><button data-v="和式">和式</button><button data-v="洋式">洋式</button></div></div>
+      <div class="row"><div class="lbl">水道</div>
+        <div class="chips" data-k="water" data-single><button data-v="上水道">上水道</button><button data-v="その他">その他</button></div>
+        <div class="f other" data-for="water"><input type="text" data-k="waterOther" placeholder="その他の内容"></div></div>
+      <div class="row"><div class="lbl">駐車場</div>
+        <div class="chips" data-k="parking" data-single><button data-v="有">有</button><button data-v="無">無</button></div>
+        <div class="f other" data-for="parking" data-when="有"><input type="number" inputmode="numeric" class="num" data-k="parkingN"><span>台駐車可能</span></div></div>
+      <div class="row"><div class="lbl">下水道</div>
+        <div class="chips" data-k="sewer" data-single><button data-v="接続済み">接続済み</button><button data-v="浄化槽">浄化槽</button><button data-v="その他">その他</button></div>
+        <div class="f other" data-for="sewer"><input type="text" data-k="sewerOther" placeholder="その他の内容"></div></div>
+      <div class="row"><div class="lbl">物置</div>
+        <div class="chips" data-k="storage" data-single><button data-v="有">有</button><button data-v="無">無</button></div></div>
+      <div class="row"><div class="lbl">電話</div>
+        <div class="chips" data-k="phone"><button data-v="接続済み">接続済み</button><button data-v="光回線">光回線</button><button data-v="その他">その他</button></div>
+        <div class="f other" data-for="phone"><input type="text" data-k="phoneOther" placeholder="その他の内容"></div></div>
+      <div class="row"><div class="lbl">庭</div>
+        <div class="chips" data-k="garden" data-single><button data-v="有">有</button><button data-v="無">無</button></div></div>
+      <div class="row"><div class="lbl">テレビ <span class="hint">アンテナ設置</span></div>
+        <div class="chips" data-k="tv" data-single><button data-v="有">アンテナ有</button><button data-v="無">アンテナ無</button><button data-v="その他">その他</button></div>
+        <div class="f other" data-for="tv"><input type="text" data-k="tvOther" placeholder="その他の内容"></div></div>
+      <div class="row"><div class="lbl">その他の設備</div>
+        <input type="text" data-k="equipOther" placeholder="例：エアコン2台、井戸あり"></div>
+    </div>
+  </section>
+
+  <section class="card" id="s-other">
+    <h2>その他必要事項・関連書類</h2>
+    <div class="row">
+      <div class="lbl">その他必要事項</div>
+      <textarea data-k="notes" placeholder="物件のアピールポイント、家財の有無、入居可能時期など"></textarea>
+    </div>
+    <div class="row">
+      <div class="lbl">関連書類</div>
+      <div class="chips" data-k="docs"><button data-v="間取り図">間取り図</button><button data-v="位置地図">位置地図</button><button data-v="その他">その他</button></div>
+      <div class="f other" data-for="docs"><input type="text" data-k="docsOther" placeholder="その他の書類名"></div>
+    </div>
+    <div class="row">
+      <div class="lbl">写真・図面の添付 <span class="hint">PDFの2ページ目以降に付きます</span></div>
+      <label class="btn" style="cursor:pointer">＋ 撮影／画像を選択<input type="file" id="photoIn" accept="image/*" multiple hidden></label>
+      <div class="photos" id="photos"></div>
+    </div>
+    <div class="row">
+      <div class="lbl">登録No. <span class="hint">役場記入欄</span></div>
+      <input type="text" data-k="regNo" style="max-width:240px">
+    </div>
+  </section>
+</main>
+
+<div class="dock">
+  <button class="btn ghost" id="btnClear" style="max-width:150px">新規</button>
+  <span class="prog" id="prog"></span>
+  <button class="btn pri" id="btnPreview">確認して出力 ▶</button>
+</div>
+
+<div class="modal" id="mPreview">
+  <div class="panel">
+    <div class="head"><h3>登録カードの確認</h3><button class="btn ghost" data-close style="min-height:40px">閉じる</button></div>
+    <div class="body"><div class="warns" id="warns"></div><div id="pv"></div></div>
+    <div class="foot">
+      <button class="btn" id="btnPdf">PDFを保存</button>
+      <button class="btn" id="btnPrint">印刷</button>
+      <button class="btn pri" id="btnMail">メールで送信 ▶</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="mSettings">
+  <div class="panel" style="max-width:600px">
+    <div class="head"><h3>送信設定</h3><button class="btn ghost" data-close style="min-height:40px">閉じる</button></div>
+    <div class="body" style="background:#fff">
+      <div class="lbl">送信先メールアドレス</div>
+      <input type="email" id="setTo" placeholder="例 akiya@example.lg.jp" autocomplete="off">
+      <div class="lbl" style="margin-top:14px">CC（任意）</div>
+      <input type="email" id="setCc" autocomplete="off">
+      <div class="lbl" style="margin-top:14px">送信方法</div>
+      <div class="chips" id="setMode" data-single>
+        <button data-v="gmail">Gmail（ブラウザ）</button>
+        <button data-v="mailto">既定のメールアプリ</button>
+        <button data-v="share">共有メニュー</button>
+      </div>
+      <p class="sub">Gmail・既定のメールアプリ：PDFを保存してから、宛先・件名・本文を入れたメール作成画面を開きます。PDFは作成画面の添付ボタン（クリップ）から「ダウンロード」フォルダを選ぶか、ファイルアプリからドラッグして添付してください。<br>共有メニュー：Chromebookの共有メニューで送信先のアプリを選びます（PDFは自動で添付されます）。</p>
+    </div>
+    <div class="foot"><button class="btn pri" id="btnSetSave">保存</button></div>
+  </div>
+</div>
+
+<div class="modal" id="mSent">
+  <div class="panel" style="max-width:560px">
+    <div class="head"><h3>PDFを保存しました</h3><button class="btn ghost" data-close style="min-height:40px">閉じる</button></div>
+    <div class="body" style="background:#fff;font-size:16px">
+      <p style="margin-top:0">保存したファイル：<br><b id="sentName"></b></p>
+      <ol style="padding-left:1.4em;margin:0">
+        <li>下のボタンでメール作成画面を開きます（宛先・件名・本文は入力済み）。</li>
+        <li>添付ボタン（クリップ）から上のPDFを選んで添付します。ファイルアプリからドラッグしても添付できます。</li>
+        <li>内容を確認して送信します。</li>
+      </ol>
+    </div>
+    <div class="foot"><button class="btn pri" id="btnOpenMail">メール作成画面を開く</button></div>
+  </div>
+</div>
+
+<div id="sheetHost"></div>
+<div class="toast" id="toast"></div>
+<div class="busy" id="busy">PDFを作成しています…</div>
+
+<script>/*__HTML2CANVAS__*/</script>
+<script>/*__JSPDF__*/</script>
+<script>
+(function(){
+const KEY='akiyaCard.v1', SKEY='akiyaCard.settings', PKEY='akiyaCard.photos';
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+let S={}; let photos=[]; let settings={to:'',cc:'',mode:'gmail'};
+try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+try{photos=JSON.parse(localStorage.getItem(PKEY))||[]}catch(e){}
+try{Object.assign(settings,JSON.parse(localStorage.getItem(SKEY))||{})}catch(e){}
+
+/* ---------- form binding ---------- */
+function arr(k){return Array.isArray(S[k])?S[k]:(S[k]?[S[k]]:[])}
+function has(k,v){return arr(k).includes(v)}
+$$('#form .chips[data-k]').forEach(c=>{
+  const k=c.dataset.k, single=c.hasAttribute('data-single');
+  c.addEventListener('click',e=>{
+    const b=e.target.closest('button'); if(!b) return;
+    const v=b.dataset.v;
+    if(single){ S[k]=(S[k]===v)?'':v; }
+    else{ const a=arr(k); S[k]=a.includes(v)?a.filter(x=>x!==v):[...a,v]; }
+    paint(); save();
+  });
+});
+$$('#form [data-k]:not(.chips)').forEach(el=>{
+  el.addEventListener('input',()=>{
+    let val=el.value;
+    if(el.classList.contains('yen')){ const d=val.replace(/[^\d]/g,''); val=d?Number(d).toLocaleString('ja-JP'):''; el.value=val; }
+    S[el.dataset.k]=val;
+    if(el.dataset.k==='builtYear') autoAge();
+    autoChecks(); paint(); save();
+  });
+});
+function autoAge(){
+  const y=parseInt(S.builtYear,10), now=new Date().getFullYear();
+  const w=$('#wareki');
+  if(y>1868&&y<=now){ S.builtAge=String(now-y); $('[data-k=builtAge]').value=S.builtAge; w.textContent=wareki(y); }
+  else w.textContent='';
+}
+function wareki(y){
+  if(y>=2019) return '令和'+(y-2018===1?'元':y-2018)+'年';
+  if(y>=1989) return '平成'+(y-1988===1?'元':y-1988)+'年';
+  if(y>=1926) return '昭和'+(y-1925===1?'元':y-1925)+'年';
+  if(y>=1912) return '大正'+(y-1911)+'年';
+  return '';
+}
+// 価格を入れたら賃貸/売却を自動チェック、台所畳数で台所チェック
+function autoChecks(){
+  const add=(k,v)=>{ if(!has(k,v)) S[k]=[...arr(k),v]; };
+  if(S.priceRent) add('kind','賃貸');
+  if(S.priceSale) add('kind','売却');
+  if(S.kitchenJo) add('madori','台所');
+}
+function paint(){
+  $$('#form .chips[data-k]').forEach(c=>{
+    const k=c.dataset.k;
+    c.querySelectorAll('button').forEach(b=>b.classList.toggle('on',has(k,b.dataset.v)));
+  });
+  $$('.other[data-for]').forEach(o=>{
+    const when=o.dataset.when||'その他';
+    o.classList.toggle('show',has(o.dataset.for,when));
+  });
+  // progress
+  const keys=['kind','contract','builtYear','aza','land','bldg','madori','repair','repairPay','usage','dYakuba','elec','furo','gas','toiletType','water','parking','sewer','storage','phone','garden','tv'];
+  const done=keys.filter(k=>arr(k).length&&arr(k)[0]!=='').length;
+  $('#prog').textContent=`入力 ${done}/${keys.length}`;
+}
+function fill(){
+  $$('#form [data-k]:not(.chips)').forEach(el=>{ el.value=S[el.dataset.k]||''; });
+  const y=parseInt(S.builtYear,10); $('#wareki').textContent=y?wareki(y):'';
+  paint(); renderPhotos();
+}
+let saveT;
+function save(){
+  clearTimeout(saveT);
+  $('#saveState').textContent='保存中…';
+  saveT=setTimeout(()=>{
+    try{ localStorage.setItem(KEY,JSON.stringify(S)); $('#saveState').textContent='自動保存済み '+new Date().toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'}); }
+    catch(e){ $('#saveState').textContent='保存できません'; }
+  },300);
+}
+function savePhotos(){
+  try{ localStorage.setItem(PKEY,JSON.stringify(photos)); }
+  catch(e){ toast('写真が多いため端末に保存できません（PDFには含まれます）'); }
+}
+
+/* ---------- photos ---------- */
+$('#photoIn').addEventListener('change',async e=>{
+  for(const f of e.target.files){
+    const url=await shrink(f,1600,.82);
+    photos.push({src:url,cap:f.name.replace(/\.[^.]+$/,'')});
+  }
+  e.target.value=''; renderPhotos(); savePhotos();
+});
+function shrink(file,max,q){
+  return new Promise((res,rej)=>{
+    const img=new Image(), r=new FileReader();
+    r.onload=()=>{img.src=r.result}; r.onerror=rej;
+    img.onload=()=>{
+      let {width:w,height:h}=img; const s=Math.min(1,max/Math.max(w,h)); w=Math.round(w*s); h=Math.round(h*s);
+      const c=document.createElement('canvas'); c.width=w; c.height=h;
+      c.getContext('2d').drawImage(img,0,0,w,h); res(c.toDataURL('image/jpeg',q));
+    };
+    img.onerror=rej; r.readAsDataURL(file);
+  });
+}
+function renderPhotos(){
+  const box=$('#photos'); box.innerHTML='';
+  photos.forEach((p,i)=>{
+    const fg=document.createElement('figure');
+    fg.innerHTML=`<img src="${p.src}" alt=""><button class="del" aria-label="削除">×</button><figcaption><input type="text" value="${esc(p.cap)}" placeholder="説明"></figcaption>`;
+    fg.querySelector('.del').onclick=()=>{photos.splice(i,1);renderPhotos();savePhotos();};
+    fg.querySelector('input').oninput=e=>{p.cap=e.target.value;savePhotos();};
+    box.appendChild(fg);
+  });
+}
+
+/* ---------- sheet (A4) ---------- */
+function esc(s){return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+const bx=(on)=>`<span class="bx${on?' on':''}"></span>`;
+const it=(k,v,label)=>`<span class="it">${bx(has(k,v))}${label??v}</span>`;
+const V=(k,w)=>`<span class="v" style="${w?'min-width:'+w:''}">${esc(S[k])||'&nbsp;'}</span>`;
+const oth=(k,ko)=>`<span class="it">${bx(has(k,'その他'))}その他（${V(ko,'8em')}）</span>`;
+function sheetHTML(){
+  const today=new Date(); const ds=`${today.getFullYear()}年${today.getMonth()+1}月${today.getDate()}日`;
+  const tvMark = (v)=> has('tv',v)?`<span class="circ">${v}</span>`:v;
+  return `<div class="sheet">
+  <h1>空き家バンク情報登録カード</h1>
+  <p class="lead">太枠内のみ記入してください。(変更登録の場合は変更箇所のみ記入してください。)</p>
+  <table class="reg"><tr><td class="h" style="width:90px">登録No.</td><td><span class="vl">${esc(S.regNo)}</span></td></tr></table>
+  <table class="main">
+   <colgroup><col style="width:30px"><col style="width:80px"><col style="width:200px"><col style="width:80px"><col></colgroup>
+   <tr>
+     <td class="h" colspan="2">賃貸又は<br>売却の別</td>
+     <td colspan="3" style="padding:0">
+       <table style="width:100%;border:0"><colgroup><col style="width:110px"><col style="width:80px"><col style="width:90px"><col style="width:80px"><col></colgroup><tr>
+        <td style="border:0;border-right:1px solid #000">${it('kind','賃貸')}<br>${it('kind','売却')}</td>
+        <td class="h" style="border-top:0;border-bottom:0">契約方法</td>
+        <td style="border-top:0;border-bottom:0">${it('contract','直接')}<br>${it('contract','間接')}</td>
+        <td class="h" style="border-top:0;border-bottom:0">建築年等</td>
+        <td style="border:0;text-align:center">${V('builtYear','4em')}年建築（築${V('builtAge','2.5em')}年）</td>
+       </tr></table>
+     </td>
+   </tr>
+   <tr><td class="h" colspan="2">物件所在地</td><td colspan="3">知名町 <span class="vl">${esc(S.aza)}${S.aza?'　':''}${esc(S.addr)}</span></td></tr>
+   <tr><td class="vt" rowspan="4">物件の概要</td><td class="h">土地面積</td><td>${V('land','6em')}㎡</td><td class="h">建築面積</td><td>${V('bldg','6em')}㎡</td></tr>
+   <tr><td class="h">間取り</td><td colspan="3">
+      ${bx(has('madori','台所'))}台所（${V('kitchenJo','2em')}）畳　${it('madori','風呂')}${it('madori','洗面所')}${it('madori','トイレ')}<br>
+      ${bx(!!S.wa1Jo)}和室（${V('wa1Jo','2em')}）畳、${bx(!!S.youJo)}洋室（${V('youJo','2em')}）畳、${bx(!!S.wa2Jo)}和室（${V('wa2Jo','2em')}）畳
+   </td></tr>
+   <tr><td class="h">補修の要否</td><td colspan="3">${it('repair','補修は不要')}${it('repair','多少の補修必要')}${it('repair','大幅な補修必要')}${it('repair','現在補修中')}</td></tr>
+   <tr><td class="h">補修の<br>費用負担</td><td colspan="3">${it('repairPay','所有者負担')}${it('repairPay','購入者負担')}${oth('repairPay','repairPayOther')}</td></tr>
+   <tr><td class="h" colspan="2">希望価格</td><td colspan="3">1. 賃貸（${V('priceRent','8em')}）円／月額　　2. 売却（${V('priceSale','8em')}）円</td></tr>
+   <tr><td class="h" colspan="2">利用状況</td><td colspan="3">${it('usage','自らが居住')}${it('usage','別荘')}<span class="it">${bx(has('usage','放置'))}放置（${V('usageMonths','2em')}カ月）</span>${oth('usage','usageOther')}</td></tr>
+   <tr><td class="h" colspan="2">主要な施設<br>までの距離</td><td colspan="3" style="padding:0">
+     <table style="width:100%"><tr>
+      <td style="border:0;border-right:1px solid #000;line-height:1.8">
+        ■知名町役場まで（${V('dYakuba','2.5em')}）km<br>
+        ■（${V('hospName','5em')}）病院まで（${V('dHosp','2.5em')}）km<br>
+        ■集落公民館まで（${V('dKominkan','2.5em')}）km<br>
+        ■（${V('busName','5em')}）バス停まで（${V('dBus','2.5em')}）km
+      </td>
+      <td style="border:0;line-height:1.8">
+        ■（${V('enName','4em')}）子ども園まで（${V('dEn','2.5em')}）km<br>
+        ■（${V('shoName','4em')}）小学校まで（${V('dSho','2.5em')}）km<br>
+        ■（${V('chuName','4em')}）中学校まで（${V('dChu','2.5em')}）km<br>
+        ■沖永良部高校まで（${V('dKoko','2.5em')}）km
+      </td></tr></table>
+   </td></tr>
+   <tr><td class="vt" rowspan="6">設備状況</td>
+     <td class="h">電気</td><td>${it('elec','引き込み済み')}<br>${oth('elec','elecOther')}</td>
+     <td class="h">風呂</td><td>${it('furo','ガス')}${it('furo','灯油')}${it('furo','電気温水器')}<br>${oth('furo','furoOther')}</td></tr>
+   <tr><td class="h">ガス</td><td>${it('gas','プロパンガス')}<br>${oth('gas','gasOther')}</td>
+     <td class="h">トイレ</td><td>${it('toiletType','水洗')}${it('toiletType','汲取り')}<br>${it('toiletStyle','和式')}${it('toiletStyle','洋式')}</td></tr>
+   <tr><td class="h">水道</td><td>${it('water','上水道')}<br>${oth('water','waterOther')}</td>
+     <td class="h">駐車場</td><td>${bx(has('parking','有'))}有　${V('parkingN','2em')}台駐車可能<br>${it('parking','無')}</td></tr>
+   <tr><td class="h">下水道</td><td>${it('sewer','接続済み')}${it('sewer','浄化槽')}<br>${oth('sewer','sewerOther')}</td>
+     <td class="h">物置</td><td>${it('storage','有')}${it('storage','無')}</td></tr>
+   <tr><td class="h">電話</td><td>${it('phone','接続済み')}${it('phone','光回線')}<br>${oth('phone','phoneOther')}</td>
+     <td class="h">庭</td><td>${it('garden','有')}${it('garden','無')}</td></tr>
+   <tr><td class="h">テレビ</td><td>${bx(has('tv','有')||has('tv','無'))}アンテナ設置の${tvMark('有')}・${tvMark('無')}<br>${oth('tv','tvOther')}</td>
+     <td class="h">その他</td><td><span class="vl">${esc(S.equipOther)}</span></td></tr>
+   <tr><td colspan="5" style="height:200px;vertical-align:top">【その他必要事項】<div class="pre" style="margin-top:4px">${esc(S.notes)}</div></td></tr>
+   <tr><td class="h" colspan="2">関連書類</td><td colspan="3">${it('docs','間取り図')}${it('docs','位置地図')}<span class="it">${bx(has('docs','その他'))}その他（${V('docsOther','8em')}）</span></td></tr>
+  </table>
+  <div class="foot"><span>記入日：${ds}</span><span>${photos.length?`添付写真・図面 ${photos.length}枚（次ページ以降）`:''}</span></div>
+ </div>`;
+}
+function photoSheetHTML(p,i){
+  return `<div class="photoSheet"><h2>添付 ${i+1}／${photos.length}　${esc(p.cap)}</h2><div class="ph"><img src="${p.src}"></div>
+  <div style="font-size:11px;color:#444">空き家バンク情報登録カード　知名町 ${esc(S.aza||'')}${esc(S.addr||'')}</div></div>`;
+}
+
+/* ---------- preview ---------- */
+function warnings(){
+  const w=[];
+  if(!arr('kind').length) w.push('「賃貸又は売却の別」が未選択です');
+  if(!S.aza&&!S.addr) w.push('「物件所在地」が未入力です');
+  if(has('kind','賃貸')&&!S.priceRent) w.push('賃貸の希望価格が未入力です');
+  if(has('kind','売却')&&!S.priceSale) w.push('売却の希望価格が未入力です');
+  return w;
+}
+function openPreview(){
+  const w=warnings(), we=$('#warns');
+  we.innerHTML=w.length?('<b>確認してください</b><br>'+w.map(esc).join('<br>')):''; we.classList.toggle('show',!!w.length);
+  const pv=$('#pv'); pv.innerHTML=`<div class="pvwrap">${sheetHTML()}</div>`;
+  $('#mPreview').classList.add('show');
+  requestAnimationFrame(fitPreview);
+}
+function fitPreview(){
+  const pv=$('#pv'), wrap=pv.querySelector('.pvwrap'); if(!wrap) return;
+  const s=Math.min(1,(pv.clientWidth)/794);
+  wrap.style.transform=`scale(${s})`; wrap.style.width='794px'; pv.style.height=(1123*s)+'px';
+  wrap.style.boxShadow='0 2px 12px rgba(0,0,0,.2)';
+}
+addEventListener('resize',fitPreview);
+
+/* ---------- PDF ---------- */
+async function renderNode(html){
+  const host=$('#sheetHost'); host.innerHTML=html;
+  const node=host.firstElementChild;
+  await Promise.all([...node.querySelectorAll('img')].map(im=>im.complete?0:new Promise(r=>{im.onload=im.onerror=r})));
+  if(document.fonts&&document.fonts.ready) await document.fonts.ready;
+  const canvas=await html2canvas(node,{scale:2,backgroundColor:'#fff',useCORS:true,logging:false});
+  host.innerHTML='';
+  return canvas;
+}
+function fileName(){
+  const d=new Date(), p=n=>String(n).padStart(2,'0');
+  const loc=[S.aza,S.addr].filter(Boolean).join('').replace(/[\\/:*?"<>|\s]/g,'');
+  return `空き家バンク登録カード_${loc||'知名町'}_${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}.pdf`;
+}
+async function makePdf(){
+  const {jsPDF}=window.jspdf;
+  const doc=new jsPDF({unit:'mm',format:'a4',orientation:'portrait',compress:true});
+  const pages=[sheetHTML(),...photos.map(photoSheetHTML)];
+  for(let i=0;i<pages.length;i++){
+    const c=await renderNode(pages[i]);
+    if(i) doc.addPage();
+    doc.addImage(c.toDataURL('image/jpeg',.92),'JPEG',0,0,210,297);
+  }
+  doc.setProperties({title:'空き家バンク情報登録カード'});
+  return doc.output('blob');
+}
+async function withBusy(fn){
+  $('#busy').classList.add('show');
+  try{ return await fn(); }
+  catch(e){ console.error(e); toast('PDFの作成に失敗しました：'+e.message); }
+  finally{ $('#busy').classList.remove('show'); }
+}
+async function savePdfFile(blob,name){
+  if(window.showSaveFilePicker){
+    try{
+      const h=await showSaveFilePicker({suggestedName:name,startIn:'downloads',types:[{description:'PDF',accept:{'application/pdf':['.pdf']}}]});
+      const w=await h.createWritable(); await w.write(blob); await w.close(); return h.name;
+    }catch(e){ if(e.name==='AbortError') return null; console.warn(e); }
+  }
+  download(blob,name); return name;
+}
+function download(blob,name){
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+}
+function summaryText(){
+  const L=[];
+  const j=(k)=>arr(k).filter(Boolean).join('・');
+  L.push('空き家バンク情報登録カードを送付します。','');
+  L.push('■物件所在地：知名町'+(S.aza||'')+(S.addr?' '+S.addr:''));
+  L.push('■賃貸又は売却の別：'+(j('kind')||'未記入'));
+  if(S.priceRent) L.push('■希望価格（賃貸）：'+S.priceRent+'円／月');
+  if(S.priceSale) L.push('■希望価格（売却）：'+S.priceSale+'円');
+  if(S.builtYear) L.push('■建築年：'+S.builtYear+'年（築'+(S.builtAge||'')+'年）');
+  L.push('','詳細は添付のPDFをご確認ください。');
+  return L.join('\n');
+}
+function mailParts(name){
+  const subject='空き家バンク情報登録カード（知名町'+(S.aza||'')+'）';
+  return {subject, body:summaryText().replace('詳細は添付のPDFをご確認ください。','詳細は添付のPDF（'+name+'）をご確認ください。')};
+}
+let pendingMail=null;
+async function sendMail(){
+  const blob=await withBusy(makePdf); if(!blob) return;
+  const name=fileName();
+  if(settings.mode==='share'){
+    const file=new File([blob],name,{type:'application/pdf'}), {subject,body}=mailParts(name);
+    if(navigator.canShare && navigator.canShare({files:[file]})){
+      try{ await navigator.share({files:[file],title:subject,text:(settings.to?('宛先：'+settings.to+'\n\n'):'')+body}); return; }
+      catch(e){ if(e.name==='AbortError') return; }
+    }
+    toast('共有メニューが使えないため、PDFを保存してメール作成画面を開きます');
+  }
+  const saved=await savePdfFile(blob,name); if(!saved) return;
+  pendingMail=mailParts(saved);
+  $('#sentName').textContent=saved;
+  $('#mSent').classList.add('show');
+}
+function openMail(){
+  if(!pendingMail) return;
+  const {subject,body}=pendingMail, E=encodeURIComponent;
+  if(settings.mode==='mailto'){
+    let u=`mailto:${E(settings.to||'')}?subject=${E(subject)}&body=${E(body)}`;
+    if(settings.cc) u+='&cc='+E(settings.cc);
+    location.href=u;
+  }else{
+    let u=`https://mail.google.com/mail/?view=cm&fs=1&to=${E(settings.to||'')}&su=${E(subject)}&body=${E(body)}`;
+    if(settings.cc) u+='&cc='+E(settings.cc);
+    window.open(u,'_blank');
+  }
+  $('#mSent').classList.remove('show');
+}
+
+/* ---------- print ---------- */
+function printSheet(){
+  const w=window.open('','_blank'); if(!w){toast('ポップアップを許可してください');return;}
+  const css=[...document.querySelectorAll('style')].map(s=>s.outerHTML).join('');
+  w.document.write(`<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><title>空き家バンク情報登録カード</title>${css}
+  <style>@page{size:A4;margin:0}body{background:#fff}.sheet,.photoSheet{page-break-after:always}</style></head><body>${sheetHTML()}${photos.map(photoSheetHTML).join('')}</body></html>`);
+  w.document.close(); setTimeout(()=>w.print(),500);
+}
+
+/* ---------- misc UI ---------- */
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),3200);}
+$$('[data-close]').forEach(b=>b.onclick=()=>b.closest('.modal').classList.remove('show'));
+$('#btnPreview').onclick=openPreview;
+$('#btnPdf').onclick=async()=>{const b=await withBusy(makePdf); if(!b) return; const n=await savePdfFile(b,fileName()); if(n) toast('PDFを保存しました：'+n);};
+$('#btnPrint').onclick=printSheet;
+$('#btnMail').onclick=sendMail;
+$('#btnOpenMail').onclick=openMail;
+$('#btnClear').onclick=()=>{
+  if(!confirm('入力内容をすべて消して、新しいカードを作成しますか？')) return;
+  S={}; photos=[]; localStorage.removeItem(KEY); localStorage.removeItem(PKEY); fill(); scrollTo(0,0); toast('新しいカードを開始しました');
+};
+function paintSettings(){
+  $('#setTo').value=settings.to; $('#setCc').value=settings.cc;
+  $$('#setMode button').forEach(b=>b.classList.toggle('on',b.dataset.v===settings.mode));
+}
+$('#setMode').onclick=e=>{const b=e.target.closest('button'); if(!b) return; settings.mode=b.dataset.v; paintSettings();};
+$('#btnSettings').onclick=()=>{paintSettings();$('#mSettings').classList.add('show');};
+$('#btnSetSave').onclick=()=>{
+  settings.to=$('#setTo').value.trim(); settings.cc=$('#setCc').value.trim();
+  localStorage.setItem(SKEY,JSON.stringify(settings)); $('#mSettings').classList.remove('show'); toast('設定を保存しました');
+};
+// Enterで次の入力欄へ（テキストエリア以外）
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Enter'||e.isComposing||e.target.tagName==='TEXTAREA'||!e.target.matches('#form input,#form select')) return;
+  e.preventDefault();
+  const list=$$('#form input:not([type=file]),#form select,#form textarea').filter(el=>el.offsetParent);
+  const i=list.indexOf(e.target); if(list[i+1]) list[i+1].focus();
+});
+// タッチパッドのスクロールで数値が変わらないように
+document.addEventListener('wheel',e=>{ if(e.target.type==='number'&&document.activeElement===e.target) e.target.blur(); },{passive:true});
+const fixTop=()=>{$('nav.toc').style.top=$('header.bar').offsetHeight+'px'};fixTop();addEventListener('resize',fixTop);
+fill();
+})();
+</script>
+</body>
+</html>
